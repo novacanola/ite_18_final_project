@@ -1,0 +1,106 @@
+@import "tailwindcss";
+
+/* ---------- Font: Involve (SIL Open Font License), one file per style, weights 400–700 ---------- */
+@font-face {
+  font-family: "Involve";
+  src: url("/fonts/Involve-VF.woff2") format("woff2");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Involve";
+  src: url("/fonts/Involve-Oblique-VF.woff2") format("woff2");
+  font-weight: 400 700;
+  font-style: italic;
+  font-display: swap;
+}
+
+/* ---------- Colors: the "Earth" palette ----------
+   Walnut #543827 · Sienna #9D5032 · Moss #7E8347 · Latte #C8AC8A · Bone #E6E0D4
+   The other tokens are tints of these so cards, borders and text stay readable. */
+@theme {
+  --color-cream: #E6E0D4;       /* Bone: page background */
+  --color-paper: #F4F0E8;       /* lighter Bone: cards and inputs */
+  --color-sand: #DDD2BF;        /* Bone + Latte: hover fills and thin dividers */
+  --color-latte: #C8AC8A;       /* Latte: active menu item, equipment tiles */
+  --color-moss: #7E8347;        /* Moss: second chart line, "available" */
+  --color-brand: #543827;       /* Walnut: sidebar, headings, selected chips */
+  --color-accent: #9D5032;      /* Sienna: main buttons */
+  --color-accent-dark: #843F25; /* Sienna, darker, for hover */
+  --color-ink: #2B1F16;         /* body text */
+  --color-muted: #64554A;       /* secondary text */
+  --color-danger: #8B2E12;      /* error text */
+  --color-danger-soft: #FBE7DF; /* error field background */
+  --font-sans: "Involve", system-ui, sans-serif;
+}
+
+@layer base {
+  body { @apply bg-cream font-sans text-ink antialiased; }
+  h1 { @apply text-4xl font-bold italic text-brand md:text-5xl; }
+  h2 { @apply text-xl font-semibold; }
+  :focus-visible { @apply outline-3 outline-offset-3; outline-color: var(--focus, var(--color-brand)); }
+  input, select, textarea { @apply min-h-11 rounded-full border-[1.5px] border-ink bg-paper px-4 py-2; }
+  textarea { @apply w-full rounded-2xl; }
+  [data-field] :is(input, select, textarea) { @apply w-full; }
+  :is(input, select, textarea)[aria-invalid="true"] { @apply border-danger bg-danger-soft; }
+  button:not(:disabled) { @apply cursor-pointer; }
+
+  /* every control eases between states, and buttons dip slightly when pressed */
+  button, a, input, select, textarea {
+    transition: background-color .2s ease, color .2s ease, border-color .2s ease, box-shadow .2s ease, opacity .2s ease, transform .15s ease;
+  }
+  button:not(:disabled):active { transform: scale(.96); }
+}
+
+@layer components {
+  .btn { @apply inline-flex min-h-11 items-center justify-center rounded-full border-[1.5px] border-ink bg-paper px-5 py-2 hover:bg-sand disabled:opacity-45; }
+  .btn:not(:disabled):hover { box-shadow: 0 4px 12px -4px rgb(84 56 39 / .35); transform: translateY(-1px); }
+  .btn:not(:disabled):active { box-shadow: none; transform: scale(.96); }
+  .btn-solid { @apply border-accent bg-accent text-white hover:bg-accent-dark; }
+  .card { @apply rounded-3xl bg-paper p-5; box-shadow: 0 1px 2px rgb(84 56 39 / .08), 0 10px 28px -14px rgb(84 56 39 / .25); }
+  .badge { @apply inline-flex items-center whitespace-nowrap rounded-full px-3 py-0.5 text-sm; }
+  .ok { background-color: #DCE0BC; color: #3C4219; }
+  .info { background-color: #E4D5BE; color: #543827; }
+  .warn { background-color: #F3E3A3; color: #6A4B00; }
+  .bad { background-color: #F2CFC0; color: #7A3319; }
+  .gray { background-color: #DDD8CC; color: #4A463E; }
+}
+
+/* ---------- Motion ---------- */
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } }
+@keyframes row-flash { from { background-color: var(--color-latte); } to { background-color: transparent; } }
+@keyframes card-flash { from { background-color: var(--color-latte); } to { background-color: var(--color-paper); } }
+@keyframes backdrop-in { from { opacity: 0; } }
+@keyframes backdrop-out { to { opacity: 0; } }
+
+/* page change: the old page fades out, the new one fades in and its sections rise one after another */
+.page-enter-active, .page-leave-active { transition: opacity .18s ease; }
+.page-enter-from, .page-leave-to { opacity: 0; }
+.page-enter-active > * { animation: rise .45s cubic-bezier(.2, .8, .2, 1) both; }
+.page-enter-active > :nth-child(2) { animation-delay: .06s; }
+.page-enter-active > :nth-child(3) { animation-delay: .12s; }
+.page-enter-active > :nth-child(n+4) { animation-delay: .18s; }
+
+/* pop-up forms */
+.dlg-enter-active, .dlg-leave-active { transition: opacity .2s ease, transform .22s cubic-bezier(.2, .8, .2, 1); }
+.dlg-enter-from, .dlg-leave-to { opacity: 0; transform: translateY(14px) scale(.97); }
+.dlg-enter-active::backdrop { animation: backdrop-in .2s ease-out; }
+.dlg-leave-active::backdrop { animation: backdrop-out .2s ease-in forwards; }
+
+/* "saved" message */
+.toast-enter-active, .toast-leave-active { transition: opacity .25s ease, transform .3s cubic-bezier(.2, .8, .2, 1); }
+.toast-enter-from, .toast-leave-to { opacity: 0; transform: translateY(16px) scale(.96); }
+
+/* the row that was just saved glows, then fades */
+.row-flash { animation: row-flash 2.4s ease-out; }
+.card-flash { animation: card-flash 2.4s ease-out; }
+
+/* people who ask their device for less motion get (almost) none */
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after, ::backdrop {
+    animation-duration: .01ms !important;
+    animation-delay: 0s !important;
+    transition-duration: .01ms !important;
+  }
+}
